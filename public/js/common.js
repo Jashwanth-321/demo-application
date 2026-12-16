@@ -3,6 +3,11 @@
   const TOKEN_KEY = 'threadline.token';
   const USER_KEY = 'threadline.user';
 
+  function apiUrl(path) {
+    const base = (window.THREADLINE_CONFIG && window.THREADLINE_CONFIG.apiBase) || '';
+    return base.replace(/\/+$/, '') + path;
+  }
+
   const currency = new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
@@ -52,7 +57,7 @@
 
     let res;
     try {
-      res = await fetch(url, {
+      res = await fetch(apiUrl(url), {
         method,
         headers,
         body: body !== undefined ? JSON.stringify(body) : undefined,

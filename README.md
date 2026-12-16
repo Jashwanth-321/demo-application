@@ -29,11 +29,25 @@ Open http://localhost:3000. The database is created and seeded with sample produ
 
 ### Environment variables
 
-| Variable     | Default            | Notes                                                       |
-| ------------ | ------------------ | ----------------------------------------------------------- |
-| `PORT`       | `3000`             | HTTP port                                                   |
-| `DB_PATH`    | `data/store.db`    | SQLite file location                                        |
-| `JWT_SECRET` | random per process | Set this in production, otherwise sessions reset on restart |
+| Variable         | Default            | Notes                                                                                   |
+| ---------------- | ------------------ | --------------------------------------------------------------------------------------- |
+| `PORT`           | `3000`             | HTTP port                                                                               |
+| `DB_PATH`        | `data/store.db`    | SQLite file location. On a host, point it at a persistent volume                        |
+| `JWT_SECRET`     | random per process | Set this in production, otherwise sessions reset on restart                             |
+| `SERVE_FRONTEND` | `true`             | Set `false` on the API host so it only serves `/api/*`                                  |
+| `CORS_ORIGIN`    | empty              | Comma-separated frontend origins allowed to call the API, e.g. `https://threadline.netlify.app` |
+
+## Deployment (three parts)
+
+The app runs as three separately deployed parts:
+
+1. **Frontend** (`public/`): static files, deployed to Netlify. `netlify.toml` publishes `public/`. Before deploying, set `apiBase` in [public/js/config.js](public/js/config.js) to the API's public URL.
+2. **API** (`server/`): Node service started with `npm start`. Set `SERVE_FRONTEND=false`, `CORS_ORIGIN` to the frontend URL, `JWT_SECRET`, and `DB_PATH` on a persistent disk. Health check: `GET /api/health`.
+3. **Database**: SQLite file (`DB_PATH`) on the API host's persistent volume. It is not a separate server, so keep it on a disk that survives redeploys.
+
+Frontend and API are connected through the `apiBase` setting and the `CORS_ORIGIN` variable. Both must point at each other's public URLs.
+
+Running `npm start` without these variables still serves the frontend and API from one process, which is the local development setup.
 
 ## Scripts
 
