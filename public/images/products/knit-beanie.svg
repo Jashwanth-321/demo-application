@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Merino Knit Beanie">
+  <rect width="300" height="360" fill="#f3f0ea"/>
+  <path d="M70 200 Q70 70 150 70 Q230 70 230 200 Z" fill="#34495e"/>
+  <rect x="62" y="186" width="176" height="44" rx="10" fill="#263a4d"/>
+  <g stroke="#263a4d" stroke-width="3" fill="none">
+    <path d="M100 96 Q120 150 100 186"/><path d="M130 80 Q150 150 130 186"/>
+    <path d="M160 80 Q180 150 160 186"/><path d="M190 96 Q210 150 190 186"/>
+  </g>
+  <circle cx="150" cy="66" r="10" fill="#263a4d"/>
+</svg>

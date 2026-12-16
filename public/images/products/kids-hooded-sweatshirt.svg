@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Kids Hooded Sweatshirt">
+  <rect width="300" height="360" fill="#f3f0ea"/>
+  <path d="M118 70 Q150 15 182 70 L230 95 L252 175 L218 186 L206 150 L206 310 L94 310 L94 150 L82 186 L48 175 L70 95 Z" fill="#f2b880"/>
+  <path d="M118 70 Q150 35 182 70 Q150 95 118 70 Z" fill="#e0a06a"/>
+  <rect x="115" y="225" width="70" height="50" rx="8" fill="#e6a46c"/>
+  <path d="M140 105 L138 150 M160 105 L162 150" stroke="#8a5a2c" stroke-width="2"/>
+  <circle cx="138" cy="152" r="3" fill="#8a5a2c"/><circle cx="162" cy="152" r="3" fill="#8a5a2c"/>
+</svg>

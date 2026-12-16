@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Kids Dino Print Tee">
+  <rect width="300" height="360" fill="#f3f0ea"/>
+  <path d="M120 80 L180 80 L220 100 L240 145 L210 158 L200 138 L200 290 L100 290 L100 138 L90 158 L60 145 L80 100 Z" fill="#7fb77e"/>
+  <path d="M120 80 Q150 105 180 80" fill="none" stroke="#5e9a5d" stroke-width="6"/>
+  <g fill="#fff">
+    <ellipse cx="150" cy="215" rx="34" ry="22"/>
+    <circle cx="176" cy="188" r="14"/>
+    <path d="M118 225 L108 245 L122 240 Z"/>
+    <path d="M136 232 L132 252 M160 232 L164 252" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <circle cx="182" cy="184" r="3" fill="#2f5e2e"/>
+  <path d="M182 196 L192 199" stroke="#2f5e2e" stroke-width="2" stroke-linecap="round"/>
+</svg>

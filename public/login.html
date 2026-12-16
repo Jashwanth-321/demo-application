@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in — Threadline</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/">Threadline</a>
+      <nav class="nav">
+        <a href="/">Shop</a>
+        <a href="/orders.html">Orders</a>
+        <a href="/cart.html">Cart<span class="badge" id="cart-count"></span></a>
+        <span id="auth-links"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="auth-wrap card">
+        <h1 id="auth-title">Welcome back</h1>
+        <p class="muted" id="auth-subtitle">Log in to manage your cart and orders.</p>
+        <div id="alert-area"></div>
+
+        <form id="auth-form" novalidate>
+          <div class="field hidden" id="name-field">
+            <label for="name">Full name</label>
+            <input id="name" name="name" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <span class="muted hidden" id="password-hint" style="font-size:0.82rem">At least 8 characters.</span>
+          </div>
+          <button class="btn btn-block btn-lg" id="submit-btn" type="submit">Log in</button>
+        </form>
+
+        <p class="auth-switch" id="auth-switch">
+          New to Threadline? <button class="btn-link" type="button" id="toggle-mode">Create an account</button>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© Threadline. Demo store for learning purposes.</div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Classic White Oxford Shirt">
+  <rect width="300" height="360" fill="#f3f0ea"/>
+  <path d="M115 60 L185 60 L240 95 L262 175 L226 186 L212 150 L212 300 L88 300 L88 150 L74 186 L38 175 L60 95 Z" fill="#f5f5f0" stroke="#b9b3a7" stroke-width="2"/>
+  <path d="M115 60 L150 100 L185 60" fill="none" stroke="#b9b3a7" stroke-width="2"/>
+  <path d="M150 100 L150 300" stroke="#b9b3a7" stroke-width="2" stroke-dasharray="4 6"/>
+</svg>

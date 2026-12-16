@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Lightweight Bomber Jacket">
+  <rect width="300" height="360" fill="#f3f0ea"/>
+  <path d="M110 55 L190 55 L250 90 L270 190 L232 200 L216 150 L216 305 L84 305 L84 150 L68 200 L30 190 L50 90 Z" fill="#4a4a4a"/>
+  <path d="M110 55 L150 90 L190 55" fill="none" stroke="#333" stroke-width="6"/>
+  <path d="M150 90 L150 305" stroke="#2a2a2a" stroke-width="4"/>
+  <path d="M216 280 L216 305 M84 280 L84 305" stroke="#6b6b6b" stroke-width="10"/>
+  <path d="M68 180 L68 200 M232 180 L232 200" stroke="#6b6b6b" stroke-width="10"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Essential Crew Neck Tee">
+  <rect width="300" height="360" fill="#f3f0ea"/>
+  <path d="M120 60 L180 60 L230 85 L258 140 L226 162 L210 140 L210 300 L90 300 L90 140 L74 162 L42 140 L70 85 Z" fill="#2e4a3f"/>
+  <path d="M120 60 Q150 90 180 60" fill="none" stroke="#1d3129" stroke-width="6"/>
+</svg>

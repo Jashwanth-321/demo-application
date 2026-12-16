@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Linen Blend Shirt Dress">
+  <rect width="300" height="360" fill="#f3f0ea"/>
+  <path d="M118 50 L182 50 L226 84 L220 150 L232 330 L68 330 L80 150 L74 84 Z" fill="#dfe6d2"/>
+  <path d="M118 50 L150 85 L182 50" fill="none" stroke="#b5bfa5" stroke-width="5"/>
+  <path d="M150 85 L150 330" stroke="#b5bfa5" stroke-width="2" stroke-dasharray="4 6"/>
+  <g fill="#8e9a7c">
+    <circle cx="150" cy="120" r="3"/><circle cx="150" cy="165" r="3"/><circle cx="150" cy="210" r="3"/><circle cx="150" cy="255" r="3"/>
+  </g>
+  <path d="M80 300 L220 300" stroke="#b5bfa5" stroke-width="2"/>
+</svg>

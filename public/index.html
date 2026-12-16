@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Threadline — Everyday Clothing</title>
+  <meta name="description" content="Shop men's, women's, kids' and accessories at Threadline.">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/">Threadline</a>
+      <nav class="nav">
+        <a href="/">Shop</a>
+        <a href="/orders.html">Orders</a>
+        <a href="/cart.html">Cart<span class="badge" id="cart-count"></span></a>
+        <span id="auth-links"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="page-head">
+        <div>
+          <div class="eyebrow">New season</div>
+          <h1>Everyday clothing, made to last</h1>
+          <p class="muted">Considered basics and easy layers for every day of the week.</p>
+        </div>
+      </section>
+
+      <section class="toolbar">
+        <div class="chips" id="category-chips" role="group" aria-label="Filter by category">
+          <button class="chip" type="button" data-category="" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-category="men" aria-pressed="false">Men</button>
+          <button class="chip" type="button" data-category="women" aria-pressed="false">Women</button>
+          <button class="chip" type="button" data-category="kids" aria-pressed="false">Kids</button>
+          <button class="chip" type="button" data-category="accessories" aria-pressed="false">Accessories</button>
+        </div>
+      </section>
+
+      <section class="toolbar">
+        <input class="search" type="search" id="search" placeholder="Search products…" aria-label="Search products">
+        <select id="sort" aria-label="Sort products">
+          <option value="featured">Featured</option>
+          <option value="newest">Newest</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </section>
+
+      <div id="alert-area"></div>
+      <div id="results-count" class="muted" style="margin-bottom:12px"></div>
+      <section class="grid" id="product-grid" aria-live="polite"></section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© Threadline. Demo store for learning purposes.</div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/catalog.js"></script>
+</body>
+</html>

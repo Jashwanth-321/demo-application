@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Ribbed Knit Cardigan">
+  <rect width="300" height="360" fill="#f3f0ea"/>
+  <path d="M115 55 L185 55 L240 80 L262 290 L226 296 L206 150 L206 310 L94 310 L94 150 L74 296 L38 290 L60 80 Z" fill="#c9b79c"/>
+  <path d="M150 55 L150 310" stroke="#a89878" stroke-width="3"/>
+  <g stroke="#a89878" stroke-width="2" fill="none">
+    <path d="M120 60 L118 300 M130 60 L128 300 M140 60 L138 300"/>
+    <path d="M160 60 L162 300 M170 60 L172 300 M180 60 L182 300"/>
+  </g>
+  <g fill="#8a7a5e">
+    <circle cx="150" cy="120" r="4"/><circle cx="150" cy="190" r="4"/><circle cx="150" cy="260" r="4"/>
+  </g>
+</svg>

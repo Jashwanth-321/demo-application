@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Canvas Tote Bag">
+  <rect width="300" height="360" fill="#f3f0ea"/>
+  <path d="M105 130 Q105 60 150 60 Q195 60 195 130" fill="none" stroke="#b9a383" stroke-width="10"/>
+  <rect x="70" y="120" width="160" height="190" rx="6" fill="#d8c3a5"/>
+  <rect x="100" y="180" width="100" height="60" rx="4" fill="none" stroke="#b9a383" stroke-width="4"/>
+  <path d="M100 205 L200 205" stroke="#b9a383" stroke-width="3"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="High-Waist Straight Trousers">
+  <rect width="300" height="360" fill="#f3f0ea"/>
+  <path d="M85 50 L215 50 L220 90 L212 330 L166 330 L150 170 L134 330 L88 330 L80 90 Z" fill="#8c7b6b"/>
+  <rect x="85" y="50" width="130" height="20" fill="#766656"/>
+  <path d="M150 170 L150 330" stroke="#766656" stroke-width="2"/>
+  <rect x="142" y="60" width="16" height="8" rx="2" fill="#d9cbb8"/>
+</svg>

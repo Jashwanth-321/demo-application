@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Full-Grain Leather Belt">
+  <rect width="300" height="360" fill="#f3f0ea"/>
+  <rect x="20" y="150" width="235" height="40" rx="8" fill="#6b4a2f"/>
+  <rect x="236" y="136" width="46" height="68" rx="8" fill="none" stroke="#c9a96a" stroke-width="7"/>
+  <g fill="#4a3320">
+    <circle cx="60" cy="170" r="4"/><circle cx="90" cy="170" r="4"/><circle cx="120" cy="170" r="4"/>
+    <circle cx="150" cy="170" r="4"/><circle cx="180" cy="170" r="4"/><circle cx="210" cy="170" r="4"/>
+  </g>
+</svg>
