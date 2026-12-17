@@ -35,63 +35,53 @@ function createOrdersRouter(db, requireAuth) {
   const router = express.Router();
   router.use(requireAuth);
 
-  const getOrder = db.prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?');
-  const listOrders = db.prepare('SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC');
-  const getOrderItems = db.prepare('SELECT * FROM order_items WHERE order_id = ? ORDER BY id');
-  const decrementStock = db.prepare(
-    'UPDATE product_variants SET stock = stock - ? WHERE id = ? AND stock >= ?'
-  );
-  const insertOrder = db.prepare(`
-    INSERT INTO orders (user_id, subtotal_cents, shipping_cents, total_cents, shipping_name, shipping_address)
-    VALUES (@user_id, @subtotal_cents, @shipping_cents, @total_cents, @shipping_name, @shipping_address)
-  `);
-  const insertOrderItem = db.prepare(`
-    INSERT INTO order_items (order_id, product_id, product_name, size, unit_price_cents, quantity)
-    VALUES (@order_id, @product_id, @product_name, @size, @unit_price_cents, @quantity)
-  `);
-  const clearCart = db.prepare('DELETE FROM cart_items WHERE user_id = ?');
+  const getOrder = (id, userId) =>
+    db.get('SELECT * FROM orders WHERE id = $1 AND user_id = $2', [id, userId]);
+  const listOrders = async (userId) =>
+    db.all('SELECT * FROM orders WHERE user_id = $1 ORDER BY id DESC', [userId]);
+  const getOrderItems = (orderId) =>
+    db.all('SELECT * FROM order_items WHERE order_id = $1 ORDER BY id', [orderId]);
 
-  const placeOrder = db.transaction((user, shippingName, shippingAddress) => {
-    const cart = loadCart(db, user.id);
-    if (cart.items.length === 0) {
-      throw new CheckoutError(400, 'Your cart is empty.');
-    }
+  const placeOrder = (user, shippingName, shippingAddress) =>
+    db.transaction(async (tx) => {
+      const cart = await loadCart(tx, user.id);
+      if (cart.items.length === 0) {
+        throw new CheckoutError(400, 'Your cart is empty.');
+      }
 
-    for (const item of cart.items) {
-      if (decrementStock.run(item.quantity, item.variantId, item.quantity).changes === 0) {
-        throw new CheckoutError(
-          409,
-          `Sorry, "${item.name}" (${item.size}) no longer has enough stock. Please update your cart.`
+      for (const item of cart.items) {
+        const { rowCount } = await tx.run(
+          'UPDATE product_variants SET stock = stock - $1 WHERE id = $2 AND stock >= $1',
+          [item.quantity, item.variantId]
+        );
+        if (rowCount === 0) {
+          throw new CheckoutError(
+            409,
+            `Sorry, "${item.name}" (${item.size}) no longer has enough stock. Please update your cart.`
+          );
+        }
+      }
+
+      const subtotalCents = Math.round(cart.subtotal * 100);
+      const shippingCents = Math.round(cart.shipping * 100);
+      const { rows: [{ id: orderId }] } = await tx.run(
+        `INSERT INTO orders (user_id, subtotal_cents, shipping_cents, total_cents, shipping_name, shipping_address)
+         VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+        [user.id, subtotalCents, shippingCents, subtotalCents + shippingCents, shippingName, shippingAddress]
+      );
+
+      for (const item of cart.items) {
+        await tx.run(
+          `INSERT INTO order_items (order_id, product_id, product_name, size, unit_price_cents, quantity)
+           VALUES ($1, $2, $3, $4, $5, $6)`,
+          [orderId, item.productId, item.name, item.size, Math.round(item.unitPrice * 100), item.quantity]
         );
       }
-    }
-
-    const subtotalCents = Math.round(cart.subtotal * 100);
-    const shippingCents = Math.round(cart.shipping * 100);
-    const info = insertOrder.run({
-      user_id: user.id,
-      subtotal_cents: subtotalCents,
-      shipping_cents: shippingCents,
-      total_cents: subtotalCents + shippingCents,
-      shipping_name: shippingName,
-      shipping_address: shippingAddress,
+      await tx.run('DELETE FROM cart_items WHERE user_id = $1', [user.id]);
+      return orderId;
     });
 
-    for (const item of cart.items) {
-      insertOrderItem.run({
-        order_id: info.lastInsertRowid,
-        product_id: item.productId,
-        product_name: item.name,
-        size: item.size,
-        unit_price_cents: Math.round(item.unitPrice * 100),
-        quantity: item.quantity,
-      });
-    }
-    clearCart.run(user.id);
-    return info.lastInsertRowid;
-  });
-
-  router.post('/', (req, res) => {
+  router.post('/', async (req, res) => {
     const shippingName = String(req.body?.shippingName ?? '').trim();
     const shippingAddress = String(req.body?.shippingAddress ?? '').trim();
     if (shippingName.length < 2) {
@@ -102,9 +92,9 @@ function createOrdersRouter(db, requireAuth) {
     }
 
     try {
-      const orderId = placeOrder(req.user, shippingName, shippingAddress);
-      const order = getOrder.get(orderId, req.user.id);
-      res.status(201).json({ order: formatOrder(order, getOrderItems.all(orderId)) });
+      const orderId = await placeOrder(req.user, shippingName, shippingAddress);
+      const order = await getOrder(orderId, req.user.id);
+      res.status(201).json({ order: formatOrder(order, await getOrderItems(orderId)) });
     } catch (err) {
       if (err instanceof CheckoutError) {
         return res.status(err.status).json({ error: err.message });
@@ -113,15 +103,18 @@ function createOrdersRouter(db, requireAuth) {
     }
   });
 
-  router.get('/', (req, res) => {
-    const orders = listOrders.all(req.user.id).map((o) => formatOrder(o, getOrderItems.all(o.id)));
+  router.get('/', async (req, res) => {
+    const orders = [];
+    for (const o of await listOrders(req.user.id)) {
+      orders.push(formatOrder(o, await getOrderItems(o.id)));
+    }
     res.json({ orders });
   });
 
-  router.get('/:id', (req, res) => {
-    const order = getOrder.get(Number(req.params.id), req.user.id);
+  router.get('/:id', async (req, res) => {
+    const order = await getOrder(Number(req.params.id), req.user.id);
     if (!order) return res.status(404).json({ error: 'Order not found.' });
-    res.json({ order: formatOrder(order, getOrderItems.all(order.id)) });
+    res.json({ order: formatOrder(order, await getOrderItems(order.id)) });
   });
 
   return router;

@@ -155,44 +155,38 @@ function stockFor() {
   return Math.floor(Math.random() * 15) + 1;
 }
 
-function seedProducts(db) {
-  const count = db.prepare('SELECT COUNT(*) AS n FROM products').get().n;
-  if (count > 0) return false;
+async function seedProducts(db) {
+  const { n } = await db.get('SELECT COUNT(*)::int AS n FROM products');
+  if (n > 0) return false;
 
-  const insertProduct = db.prepare(`
-    INSERT INTO products (slug, name, description, category, fabric, price_cents, color_hex, featured)
-    VALUES (@slug, @name, @description, @category, @fabric, @price_cents, @color_hex, @featured)
-  `);
-  const insertVariant = db.prepare(
-    'INSERT INTO product_variants (product_id, size, stock) VALUES (?, ?, ?)'
-  );
-
-  const run = db.transaction(() => {
+  await db.transaction(async (tx) => {
     for (const p of PRODUCTS) {
-      const info = insertProduct.run({
-        slug: p.slug,
-        name: p.name,
-        description: p.description,
-        category: p.category,
-        fabric: p.fabric,
-        price_cents: p.price * 100,
-        color_hex: p.color,
-        featured: p.featured,
-      });
+      const { rows: [{ id: productId }] } = await tx.run(
+        `INSERT INTO products (slug, name, description, category, fabric, price_cents, color_hex, featured)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+        [p.slug, p.name, p.description, p.category, p.fabric, p.price * 100, p.color, p.featured]
+      );
       for (const size of p.sizes) {
-        insertVariant.run(info.lastInsertRowid, size, stockFor());
+        await tx.run(
+          'INSERT INTO product_variants (product_id, size, stock) VALUES ($1, $2, $3)',
+          [productId, size, stockFor()]
+        );
       }
     }
   });
-  run();
   return true;
 }
 
 if (require.main === module) {
-  const db = openDatabase();
-  const seeded = seedProducts(db);
-  console.log(seeded ? `Seeded ${PRODUCTS.length} products.` : 'Products already exist; nothing to seed.');
-  db.close();
+  (async () => {
+    const db = await openDatabase(process.env.DATABASE_URL);
+    const seeded = await seedProducts(db);
+    console.log(seeded ? `Seeded ${PRODUCTS.length} products.` : 'Products already exist; nothing to seed.');
+    await db.close();
+  })().catch((err) => {
+    console.error(err.message);
+    process.exit(1);
+  });
 }
 
 module.exports = { seedProducts, PRODUCTS };

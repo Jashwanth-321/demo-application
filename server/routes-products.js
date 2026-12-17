@@ -9,16 +9,14 @@ const SORTS = {
   name: 'name ASC',
 };
 
-function attachVariants(db, products) {
+async function attachVariants(db, products) {
   if (products.length === 0) return products;
   const ids = products.map((p) => p.id);
-  const placeholders = ids.map(() => '?').join(',');
-  const variants = db
-    .prepare(
-      `SELECT id, product_id, size, stock FROM product_variants
-       WHERE product_id IN (${placeholders}) ORDER BY id`
-    )
-    .all(...ids);
+  const variants = await db.all(
+    `SELECT id, product_id, size, stock FROM product_variants
+     WHERE product_id = ANY($1::int[]) ORDER BY id`,
+    [ids]
+  );
 
   const byProduct = new Map();
   for (const v of variants) {
@@ -48,7 +46,7 @@ function formatProduct(p) {
 function createProductsRouter(db) {
   const router = express.Router();
 
-  router.get('/', (req, res) => {
+  router.get('/', async (req, res) => {
     const where = [];
     const params = [];
 
@@ -57,29 +55,27 @@ function createProductsRouter(db) {
       if (!CATEGORIES.includes(category)) {
         return res.status(400).json({ error: 'Unknown category.' });
       }
-      where.push('category = ?');
       params.push(category);
+      where.push(`category = $${params.length}`);
     }
 
     const q = String(req.query.q ?? '').trim();
     if (q) {
-      where.push('(name LIKE ? OR description LIKE ?)');
-      params.push(`%${q}%`, `%${q}%`);
+      params.push(`%${q}%`);
+      where.push(`(name ILIKE $${params.length} OR description ILIKE $${params.length})`);
     }
 
     const orderBy = SORTS[String(req.query.sort ?? 'featured')] ?? SORTS.featured;
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
-    const products = db
-      .prepare(`SELECT * FROM products ${whereSql} ORDER BY ${orderBy}`)
-      .all(...params);
+    const products = await db.all(`SELECT * FROM products ${whereSql} ORDER BY ${orderBy}`, params);
 
-    res.json({ products: attachVariants(db, products) });
+    res.json({ products: await attachVariants(db, products) });
   });
 
-  router.get('/:slug', (req, res) => {
-    const product = db.prepare('SELECT * FROM products WHERE slug = ?').get(req.params.slug);
+  router.get('/:slug', async (req, res) => {
+    const product = await db.get('SELECT * FROM products WHERE slug = $1', [req.params.slug]);
     if (!product) return res.status(404).json({ error: 'Product not found.' });
-    res.json({ product: attachVariants(db, [product])[0] });
+    res.json({ product: (await attachVariants(db, [product]))[0] });
   });
 
   return router;

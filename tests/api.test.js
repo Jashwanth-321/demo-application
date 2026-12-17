@@ -8,9 +8,14 @@ const { createApp } = require('../server/app');
 let db;
 let app;
 
-before(() => {
-  db = openDatabase(':memory:');
-  seedProducts(db);
+const TEST_DATABASE_URL = process.env.DATABASE_URL;
+
+before(async () => {
+  db = await openDatabase(TEST_DATABASE_URL);
+  await db.run(
+    'TRUNCATE users, products, product_variants, cart_items, orders, order_items RESTART IDENTITY CASCADE'
+  );
+  await seedProducts(db);
   app = createApp({ db, jwtSecret: 'test-secret' });
 });
 
@@ -24,9 +29,9 @@ async function registerUser(email = 'shopper@example.com') {
   return res.body.token;
 }
 
-function firstVariant(slug) {
-  const product = db.prepare('SELECT id FROM products WHERE slug = ?').get(slug);
-  return db.prepare('SELECT * FROM product_variants WHERE product_id = ? ORDER BY id LIMIT 1').get(product.id);
+async function firstVariant(slug) {
+  const product = await db.get('SELECT id FROM products WHERE slug = $1', [slug]);
+  return db.get('SELECT * FROM product_variants WHERE product_id = $1 ORDER BY id LIMIT 1', [product.id]);
 }
 
 test('register then login issues a token; duplicate email is rejected', async () => {
@@ -70,8 +75,8 @@ test('cart requires authentication', async () => {
 
 test('cart enforces available stock', async () => {
   const token = await registerUser('stock-test@example.com');
-  const variant = firstVariant('essential-crew-tee');
-  db.prepare('UPDATE product_variants SET stock = 2 WHERE id = ?').run(variant.id);
+  const variant = await firstVariant('essential-crew-tee');
+  await db.run('UPDATE product_variants SET stock = 2 WHERE id = $1', [variant.id]);
 
   const over = await request(app)
     .post('/api/cart/items')
@@ -89,8 +94,8 @@ test('cart enforces available stock', async () => {
 
 test('checkout creates an order, decrements stock and clears the cart', async () => {
   const token = await registerUser('checkout-test@example.com');
-  const variant = firstVariant('floral-midi-dress');
-  db.prepare('UPDATE product_variants SET stock = 5 WHERE id = ?').run(variant.id);
+  const variant = await firstVariant('floral-midi-dress');
+  await db.run('UPDATE product_variants SET stock = 5 WHERE id = $1', [variant.id]);
 
   await request(app)
     .post('/api/cart/items')
@@ -106,7 +111,7 @@ test('checkout creates an order, decrements stock and clears the cart', async ()
   assert.equal(res.body.order.total, 2799 * 2);
   assert.equal(res.body.order.shipping, 0);
 
-  const stock = db.prepare('SELECT stock FROM product_variants WHERE id = ?').get(variant.id).stock;
+  const { stock } = await db.get('SELECT stock FROM product_variants WHERE id = $1', [variant.id]);
   assert.equal(stock, 3);
 
   const cart = await request(app).get('/api/cart').set('Authorization', `Bearer ${token}`);

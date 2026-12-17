@@ -10,18 +10,17 @@ function computeTotals(subtotalCents) {
   return { subtotalCents, shippingCents, totalCents: subtotalCents + shippingCents };
 }
 
-function loadCart(db, userId) {
-  const rows = db
-    .prepare(
-      `SELECT ci.id, ci.quantity, v.id AS variant_id, v.size, v.stock,
-              p.id AS product_id, p.slug, p.name, p.price_cents, p.color_hex
-       FROM cart_items ci
-       JOIN product_variants v ON v.id = ci.variant_id
-       JOIN products p ON p.id = v.product_id
-       WHERE ci.user_id = ?
-       ORDER BY ci.id`
-    )
-    .all(userId);
+async function loadCart(db, userId) {
+  const rows = await db.all(
+    `SELECT ci.id, ci.quantity, v.id AS variant_id, v.size, v.stock,
+            p.id AS product_id, p.slug, p.name, p.price_cents, p.color_hex
+     FROM cart_items ci
+     JOIN product_variants v ON v.id = ci.variant_id
+     JOIN products p ON p.id = v.product_id
+     WHERE ci.user_id = $1
+     ORDER BY ci.id`,
+    [userId]
+  );
 
   const items = rows.map((r) => ({
     id: r.id,
@@ -54,28 +53,32 @@ function createCartRouter(db, requireAuth) {
   const router = express.Router();
   router.use(requireAuth);
 
-  const getVariant = db.prepare('SELECT id, stock FROM product_variants WHERE id = ?');
-  const getItem = db.prepare('SELECT * FROM cart_items WHERE id = ? AND user_id = ?');
-  const getItemByVariant = db.prepare('SELECT * FROM cart_items WHERE user_id = ? AND variant_id = ?');
-  const insertItem = db.prepare('INSERT INTO cart_items (user_id, variant_id, quantity) VALUES (?, ?, ?)');
-  const updateItem = db.prepare('UPDATE cart_items SET quantity = ? WHERE id = ?');
-  const deleteItem = db.prepare('DELETE FROM cart_items WHERE id = ?');
+  const getVariant = (id) => db.get('SELECT id, stock FROM product_variants WHERE id = $1', [id]);
+  const getItem = (id, userId) =>
+    db.get('SELECT * FROM cart_items WHERE id = $1 AND user_id = $2', [id, userId]);
+  const getItemByVariant = (userId, variantId) =>
+    db.get('SELECT * FROM cart_items WHERE user_id = $1 AND variant_id = $2', [userId, variantId]);
+  const insertItem = (userId, variantId, quantity) =>
+    db.run('INSERT INTO cart_items (user_id, variant_id, quantity) VALUES ($1, $2, $3)', [userId, variantId, quantity]);
+  const updateItem = (quantity, id) =>
+    db.run('UPDATE cart_items SET quantity = $1 WHERE id = $2', [quantity, id]);
+  const deleteItem = (id) => db.run('DELETE FROM cart_items WHERE id = $1', [id]);
 
-  router.get('/', (req, res) => {
-    res.json(loadCart(db, req.user.id));
+  router.get('/', async (req, res) => {
+    res.json(await loadCart(db, req.user.id));
   });
 
-  router.post('/items', (req, res) => {
+  router.post('/items', async (req, res) => {
     const variantId = Number(req.body?.variantId);
     const quantity = parseQuantity(req.body?.quantity);
     if (!Number.isInteger(variantId) || quantity === null) {
       return res.status(400).json({ error: `Quantity must be between 1 and ${MAX_QTY_PER_LINE}.` });
     }
 
-    const variant = getVariant.get(variantId);
+    const variant = await getVariant(variantId);
     if (!variant) return res.status(404).json({ error: 'That size is not available.' });
 
-    const existing = getItemByVariant.get(req.user.id, variantId);
+    const existing = await getItemByVariant(req.user.id, variantId);
     const newQty = (existing?.quantity ?? 0) + quantity;
     if (newQty > variant.stock) {
       return res.status(409).json({ error: `Only ${variant.stock} left in stock for this size.` });
@@ -85,35 +88,35 @@ function createCartRouter(db, requireAuth) {
     }
 
     if (existing) {
-      updateItem.run(newQty, existing.id);
+      await updateItem(newQty, existing.id);
     } else {
-      insertItem.run(req.user.id, variantId, quantity);
+      await insertItem(req.user.id, variantId, quantity);
     }
-    res.status(201).json(loadCart(db, req.user.id));
+    res.status(201).json(await loadCart(db, req.user.id));
   });
 
-  router.patch('/items/:id', (req, res) => {
-    const item = getItem.get(Number(req.params.id), req.user.id);
+  router.patch('/items/:id', async (req, res) => {
+    const item = await getItem(Number(req.params.id), req.user.id);
     if (!item) return res.status(404).json({ error: 'Cart item not found.' });
 
     const quantity = parseQuantity(req.body?.quantity);
     if (quantity === null) {
       return res.status(400).json({ error: `Quantity must be between 1 and ${MAX_QTY_PER_LINE}.` });
     }
-    const variant = getVariant.get(item.variant_id);
+    const variant = await getVariant(item.variant_id);
     if (quantity > variant.stock) {
       return res.status(409).json({ error: `Only ${variant.stock} left in stock for this size.` });
     }
 
-    updateItem.run(quantity, item.id);
-    res.json(loadCart(db, req.user.id));
+    await updateItem(quantity, item.id);
+    res.json(await loadCart(db, req.user.id));
   });
 
-  router.delete('/items/:id', (req, res) => {
-    const item = getItem.get(Number(req.params.id), req.user.id);
+  router.delete('/items/:id', async (req, res) => {
+    const item = await getItem(Number(req.params.id), req.user.id);
     if (!item) return res.status(404).json({ error: 'Cart item not found.' });
-    deleteItem.run(item.id);
-    res.json(loadCart(db, req.user.id));
+    await deleteItem(item.id);
+    res.json(await loadCart(db, req.user.id));
   });
 
   return router;

@@ -1,10 +1,10 @@
 const crypto = require('crypto');
-const { openDatabase, DEFAULT_DB_FILE } = require('./db');
+const { openDatabase } = require('./db');
 const { seedProducts } = require('./seed');
 const { createApp } = require('./app');
 
 const PORT = Number(process.env.PORT) || 3000;
-const DB_FILE = process.env.DB_PATH || DEFAULT_DB_FILE;
+const DATABASE_URL = process.env.DATABASE_URL;
 const SERVE_FRONTEND = process.env.SERVE_FRONTEND !== 'false';
 const CORS_ORIGINS = (process.env.CORS_ORIGIN || '')
   .split(',')
@@ -17,21 +17,28 @@ if (!jwtSecret) {
   console.warn('JWT_SECRET not set; using a random secret. Sessions will reset on restart.');
 }
 
-const db = openDatabase(DB_FILE);
-if (seedProducts(db)) {
-  console.log('Seeded sample catalogue.');
-}
+async function main() {
+  const db = await openDatabase(DATABASE_URL);
+  if (await seedProducts(db)) {
+    console.log('Seeded sample catalogue.');
+  }
 
-const app = createApp({ db, jwtSecret, serveFrontend: SERVE_FRONTEND, corsOrigins: CORS_ORIGINS });
-const server = app.listen(PORT, () => {
-  console.log(`Clothing store running at http://localhost:${PORT}`);
-});
-
-function shutdown() {
-  server.close(() => {
-    db.close();
-    process.exit(0);
+  const app = createApp({ db, jwtSecret, serveFrontend: SERVE_FRONTEND, corsOrigins: CORS_ORIGINS });
+  const server = app.listen(PORT, () => {
+    console.log(`Clothing store running at http://localhost:${PORT}`);
   });
+
+  function shutdown() {
+    server.close(async () => {
+      await db.close();
+      process.exit(0);
+    });
+  }
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 }
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+
+main().catch((err) => {
+  console.error(`Failed to start: ${err.message}`);
+  process.exit(1);
+});

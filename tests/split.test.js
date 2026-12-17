@@ -6,12 +6,16 @@ const { seedProducts } = require('../server/seed');
 const { createApp } = require('../server/app');
 
 const FRONTEND_ORIGIN = 'https://threadline.netlify.app';
+const TEST_DATABASE_URL = process.env.DATABASE_URL;
 let db;
 let apiOnly;
 
-before(() => {
-  db = openDatabase(':memory:');
-  seedProducts(db);
+before(async () => {
+  db = await openDatabase(TEST_DATABASE_URL);
+  await db.run(
+    'TRUNCATE users, products, product_variants, cart_items, orders, order_items RESTART IDENTITY CASCADE'
+  );
+  await seedProducts(db);
   apiOnly = createApp({
     db,
     jwtSecret: 'test-secret',
